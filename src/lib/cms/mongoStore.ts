@@ -18,6 +18,7 @@ import {
   CmsLoginAttempt,
   CmsKnowledgeItem,
   CmsAssistantQueryLog,
+  CmsEstimatorConfig,
 } from "./types";
 
 let indexesInitialized = false;
@@ -841,5 +842,38 @@ export class MongoCmsStore {
       .toArray();
 
     return docs.map((doc) => cleanDoc<CmsAssistantQueryLog>(doc));
+  }
+
+  // --- ESTIMATOR CONFIG ---
+  async getEstimatorConfig(): Promise<CmsEstimatorConfig> {
+    const db = await this.getDbInstance();
+    const doc = await db.collection("cms_estimator_config").findOne({ _id: "config" as any });
+    if (!doc) {
+      // Fallback to local json defaults if not in mongo yet
+      const fs = await import("node:fs");
+      const path = await import("node:path");
+      const fallbackPath = path.join(process.cwd(), "data", "cms", "estimator_config.json");
+      if (fs.existsSync(fallbackPath)) {
+        return JSON.parse(fs.readFileSync(fallbackPath, "utf-8")) as CmsEstimatorConfig;
+      }
+      throw new Error("Estimator config not found.");
+    }
+    return cleanDoc<CmsEstimatorConfig>(doc);
+  }
+
+  async saveEstimatorConfig(config: Partial<CmsEstimatorConfig>): Promise<CmsEstimatorConfig> {
+    const current = await this.getEstimatorConfig();
+    const updated: CmsEstimatorConfig = {
+      ...current,
+      ...config,
+      lastUpdated: new Date().toISOString().split("T")[0],
+    };
+    const db = await this.getDbInstance();
+    await db.collection("cms_estimator_config").updateOne(
+      { _id: "config" as any },
+      { $set: updated },
+      { upsert: true }
+    );
+    return updated;
   }
 }

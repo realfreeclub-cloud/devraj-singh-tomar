@@ -291,3 +291,73 @@ export interface CmsAssistantQueryLog {
   ip?: string;
 }
 
+export interface EstimatorFeatureOption {
+  id: string;
+  name: string;
+  desc: string;
+  costInr: number;
+  costUsd: number;
+  category: "core" | "auth" | "security" | "commerce" | "automation" | "growth";
+}
+
+export interface EstimatorCategoryRule {
+  id: string;
+  name: string;
+  slug: string;
+  desc: string;
+  basePriceInrMin: number;
+  basePriceInrMax: number;
+  basePriceUsdMin: number;
+  basePriceUsdMax: number;
+  baseWeeksMin: number;
+  baseWeeksMax: number;
+  deliverables: string[];
+}
+
+export interface CmsEstimatorConfig {
+  categories: EstimatorCategoryRule[];
+  features: EstimatorFeatureOption[];
+  complexityMultipliers: {
+    mvp: { label: string; multiplier: number; desc: string };
+    standard: { label: string; multiplier: number; desc: string };
+    enterprise: { label: string; multiplier: number; desc: string };
+  };
+  timelineMultipliers: {
+    relaxed: { label: string; multiplier: number; desc: string };
+    standard: { label: string; multiplier: number; desc: string };
+    rush: { label: string; multiplier: number; desc: string };
+  };
+  lastUpdated: string;
+}
+
+export interface EstimatorCalculationRequest {
+  categoryId: string;
+  featureIds: string[];
+  complexity: "mvp" | "standard" | "enterprise";
+  timeline: "relaxed" | "standard" | "rush";
+  currency: "INR" | "USD";
+}
+
+export interface EstimatorCalculationResult {
+  category: EstimatorCategoryRule;
+  selectedFeatures: EstimatorFeatureOption[];
+  complexity: { key: string; label: string; multiplier: number };
+  timeline: { key: string; label: string; multiplier: number; weeksRange: [number, number] };
+  priceRange: {
+    min: number;
+    max: number;
+    formattedMin: string;
+    formattedMax: string;
+    currency: "INR" | "USD";
+  };
+  estimatedWeeks: [number, number];
+  deliverables: string[];
+  recommendedArchitecture: {
+    frontend: string;
+    backend: string;
+    database: string;
+    hosting: string;
+  };
+}
+
+

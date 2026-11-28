@@ -19,6 +19,7 @@ import {
   CmsLoginAttempt,
   CmsKnowledgeItem,
   CmsAssistantQueryLog,
+  CmsEstimatorConfig,
 } from "./types";
 import { webProjects, caseStudiesData } from "@/data/projectsData";
 import { blogPosts } from "@/app/blog/data";
@@ -1110,6 +1111,38 @@ export class CmsStore {
     if (isMongoConfigured()) return this.mongo.getAssistantQueryLogs(limit);
     const logs = readJsonFile<CmsAssistantQueryLog[]>("assistant_queries.json", []);
     return logs.slice(0, limit);
+  }
+
+  // --- ESTIMATOR CONFIG ---
+  async getEstimatorConfig(): Promise<CmsEstimatorConfig> {
+    if (isMongoConfigured()) return this.mongo.getEstimatorConfig();
+    return readJsonFile<CmsEstimatorConfig>("estimator_config.json", {
+      categories: [],
+      features: [],
+      complexityMultipliers: {
+        mvp: { label: "MVP", multiplier: 1.0, desc: "Lean scope" },
+        standard: { label: "Standard", multiplier: 1.35, desc: "Standard production" },
+        enterprise: { label: "Enterprise", multiplier: 1.8, desc: "High concurrency" },
+      },
+      timelineMultipliers: {
+        relaxed: { label: "Relaxed", multiplier: 0.9, desc: "Flexible timeline" },
+        standard: { label: "Standard", multiplier: 1.0, desc: "Standard agile sprints" },
+        rush: { label: "Rush", multiplier: 1.3, desc: "Priority delivery" },
+      },
+      lastUpdated: new Date().toISOString().split("T")[0],
+    });
+  }
+
+  async saveEstimatorConfig(config: Partial<CmsEstimatorConfig>): Promise<CmsEstimatorConfig> {
+    if (isMongoConfigured()) return this.mongo.saveEstimatorConfig(config);
+    const current = await this.getEstimatorConfig();
+    const updated: CmsEstimatorConfig = {
+      ...current,
+      ...config,
+      lastUpdated: new Date().toISOString().split("T")[0],
+    };
+    writeJsonFile("estimator_config.json", updated);
+    return updated;
   }
 }
 

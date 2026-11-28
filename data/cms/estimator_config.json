@@ -1,0 +1,225 @@
+{
+  "categories": [
+    {
+      "id": "business-platform",
+      "name": "High-Performance Business Platform",
+      "slug": "business-platform",
+      "desc": "Engineered for established companies and professional practices needing authority, high speed, and verified inbound lead pipelines.",
+      "basePriceInrMin": 45000,
+      "basePriceInrMax": 95000,
+      "basePriceUsdMin": 800,
+      "basePriceUsdMax": 1600,
+      "baseWeeksMin": 2,
+      "baseWeeksMax": 4,
+      "deliverables": [
+        "Custom Next.js App Router Architecture",
+        "Responsive Mobile-First Tailwind UI",
+        "Admin Content Management & Lead Storage",
+        "Core Web Vitals Optimization (95+ score)",
+        "Structured Schema.org Metadata",
+        "Automated Form CSRF & Spam Defenses"
+      ]
+    },
+    {
+      "id": "edtech-portal",
+      "name": "Academic & EdTech Portal",
+      "slug": "edtech-portal",
+      "desc": "For coaching institutes, colleges, and training academies requiring online admissions, student dashboards, and timed examinations.",
+      "basePriceInrMin": 75000,
+      "basePriceInrMax": 180000,
+      "basePriceUsdMin": 1200,
+      "basePriceUsdMax": 2800,
+      "baseWeeksMin": 3,
+      "baseWeeksMax": 6,
+      "deliverables": [
+        "Student Admission & Course Catalog",
+        "Online Timed Examination / Quiz Engine",
+        "QR-Code Verified Digital Certificates",
+        "Student & Faculty Portal Dashboards",
+        "Fee Receipt Generation & Tracking",
+        "High-Concurrency Performance Tuning"
+      ]
+    },
+    {
+      "id": "healthcare-system",
+      "name": "Healthcare & Clinic Management System",
+      "slug": "healthcare-system",
+      "desc": "For clinics, diagnostic centers, and healthcare providers requiring appointment scheduling and patient privacy compliance.",
+      "basePriceInrMin": 65000,
+      "basePriceInrMax": 140000,
+      "basePriceUsdMin": 1100,
+      "basePriceUsdMax": 2200,
+      "baseWeeksMin": 3,
+      "baseWeeksMax": 5,
+      "deliverables": [
+        "Doctor & Specialty Scheduling Engine",
+        "Patient Intake & Medical Records Portal",
+        "WhatsApp / SMS Appointment Confirmations",
+        "Local Privacy & Encryption Standards",
+        "Emergency Hotline & Location Integration",
+        "Multi-Branch Clinic Management"
+      ]
+    },
+    {
+      "id": "legal-enterprise",
+      "name": "Legal & Practice Management Enterprise",
+      "slug": "legal-enterprise",
+      "desc": "For advocate law firms, legal counsels, and corporate compliance teams requiring zero-leakage confidential document workflows.",
+      "basePriceInrMin": 85000,
+      "basePriceInrMax": 195000,
+      "basePriceUsdMin": 1400,
+      "basePriceUsdMax": 3000,
+      "baseWeeksMin": 4,
+      "baseWeeksMax": 7,
+      "deliverables": [
+        "Encrypted Case Brief Repository",
+        "Court Hearing Date Calendar & Alerts",
+        "Granular Role-Based Access Control",
+        "Confidential Client Intake Onboarding",
+        "Document Watermarking & Audit Trail",
+        "Mobile-Ready Courtroom Tablet Access"
+      ]
+    },
+    {
+      "id": "custom-saas",
+      "name": "Custom SaaS / Multi-Tenant Web App",
+      "slug": "custom-saas",
+      "desc": "For startup founders and enterprise ventures launching proprietary software, multi-tenant portals, or subscription platforms.",
+      "basePriceInrMin": 120000,
+      "basePriceInrMax": 350000,
+      "basePriceUsdMin": 2000,
+      "basePriceUsdMax": 5500,
+      "baseWeeksMin": 6,
+      "baseWeeksMax": 12,
+      "deliverables": [
+        "Multi-Tenant Database Architecture",
+        "JWT / Session Revocation Auth Pipeline",
+        "Stripe / Razorpay Recurring Subscriptions",
+        "Background Task Queue & Webhooks",
+        "Interactive Real-Time Analytics Dashboard",
+        "Dockerized Deployment & Cloud Scaling"
+      ]
+    },
+    {
+      "id": "ecommerce-portal",
+      "name": "High-Traffic E-Commerce & Storefront",
+      "slug": "ecommerce-portal",
+      "desc": "Engineered for consumer brands, spiritual tech apps, and commerce products handling rapid checkouts and inventory synchronization.",
+      "basePriceInrMin": 90000,
+      "basePriceInrMax": 220000,
+      "basePriceUsdMin": 1500,
+      "basePriceUsdMax": 3500,
+      "baseWeeksMin": 4,
+      "baseWeeksMax": 8,
+      "deliverables": [
+        "Headless Product Catalog & Filters",
+        "Frictionless Instant Checkout Flow",
+        "Multiple Payment Gateways (UPI, Cards)",
+        "Automated Order Invoicing & Receipts",
+        "Abandoned Cart Recovery Triggers",
+        "Sub-Second Caching Architecture"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "auth-rbac",
+      "name": "Auth & Granular RBAC Permissions",
+      "desc": "Multi-role administrative tiers, secure cookie JWT sessions, and session revocation.",
+      "costInr": 15000,
+      "costUsd": 250,
+      "category": "auth"
+    },
+    {
+      "id": "payments",
+      "name": "Payment Gateway & Automated Invoicing",
+      "desc": "Razorpay / Stripe integration with instant PDF invoices and webhook verification.",
+      "costInr": 18000,
+      "costUsd": 300,
+      "category": "commerce"
+    },
+    {
+      "id": "realtime-dashboard",
+      "name": "Interactive Analytics & Metrics Dashboard",
+      "desc": "Visual metrics, chart visualizations, exportable CSV reports, and audit logs.",
+      "costInr": 22000,
+      "costUsd": 350,
+      "category": "core"
+    },
+    {
+      "id": "seo-schema",
+      "name": "Advanced SEO 3-Pack & Rich Schema.org",
+      "desc": "Structured JSON-LD, localized Geo-coordinates, and sub-second Core Web Vitals.",
+      "costInr": 12000,
+      "costUsd": 200,
+      "category": "growth"
+    },
+    {
+      "id": "encryption",
+      "name": "AES-256 Storage Encryption & Audit Logs",
+      "desc": "Bank-grade client data encryption at rest and strict audit compliance logging.",
+      "costInr": 25000,
+      "costUsd": 400,
+      "category": "security"
+    },
+    {
+      "id": "pwa",
+      "name": "Progressive Web App (Offline & Mobile)",
+      "desc": "Installable app experience with offline asset caching and home-screen shortcuts.",
+      "costInr": 16000,
+      "costUsd": 260,
+      "category": "core"
+    },
+    {
+      "id": "notifications",
+      "name": "WhatsApp & Transactional Email Automation",
+      "desc": "Instant automated alerts for inquiries, bookings, orders, and receipts.",
+      "costInr": 14000,
+      "costUsd": 220,
+      "category": "automation"
+    },
+    {
+      "id": "cms-custom",
+      "name": "Tailored Full-Suite Admin CMS Panel",
+      "desc": "Complete content, media, inquiries, and settings management without editing code.",
+      "costInr": 20000,
+      "costUsd": 320,
+      "category": "core"
+    }
+  ],
+  "complexityMultipliers": {
+    "mvp": {
+      "label": "MVP / Rapid Validation",
+      "multiplier": 1.0,
+      "desc": "Lean, focused scope with core workflows to test product-market fit fast."
+    },
+    "standard": {
+      "label": "Production Standard",
+      "multiplier": 1.35,
+      "desc": "Fully hardened architecture, extensive error handling, and complete documentation."
+    },
+    "enterprise": {
+      "label": "High-Concurrency Enterprise",
+      "multiplier": 1.8,
+      "desc": "Distributed architecture, heavy load caching, strict SLAs, and advanced security."
+    }
+  },
+  "timelineMultipliers": {
+    "relaxed": {
+      "label": "Flexible Pace (Cost-Optimized)",
+      "multiplier": 0.9,
+      "desc": "Extended delivery schedule allowing 10% budget savings."
+    },
+    "standard": {
+      "label": "Standard Agile Sprints",
+      "multiplier": 1.0,
+      "desc": "Bi-weekly sprint demos and standard production deployment cadence."
+    },
+    "rush": {
+      "label": "Fast-Track Priority Sprint",
+      "multiplier": 1.3,
+      "desc": "Dedicated priority engineering for tight launch deadlines."
+    }
+  },
+  "lastUpdated": "2026-11-28"
+}
