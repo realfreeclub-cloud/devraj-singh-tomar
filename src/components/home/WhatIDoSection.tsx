@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Compass, Code2, RefreshCw, Briefcase, Bot, TrendingUp, CheckCircle } from "lucide-react";
+import Link from "next/link";
+import { Compass, Code2, RefreshCw, Briefcase, Bot, TrendingUp, CheckCircle, Calculator, Sparkles } from "lucide-react";
 
 export default function WhatIDoSection() {
   const capabilities = [
@@ -97,6 +98,38 @@ export default function WhatIDoSection() {
               </motion.div>
             );
           })}
+        </div>
+
+        {/* Interactive Exploration Pathway Banner */}
+        <div className="mt-16 p-8 rounded-3xl bg-layer border border-layer-border flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-primary block mb-1">
+              Transparent Planning Tools
+            </span>
+            <h3 className="text-lg sm:text-xl font-extrabold text-title">
+              Plan Your Platform Architecture &amp; Delivery Milestones
+            </h3>
+            <p className="text-xs sm:text-sm text-foreground/70 mt-1 max-w-xl">
+              Calculate realistic budget ranges or outline technical specifications before committing to development.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/project-estimator"
+              className="px-5 py-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-white font-bold text-xs uppercase tracking-wider transition-all inline-flex items-center gap-2"
+            >
+              <Calculator size={15} />
+              <span>Calculate Scope</span>
+            </Link>
+            <Link
+              href="/start-a-project"
+              className="px-5 py-3 rounded-full bg-primary text-background font-bold text-xs uppercase tracking-wider hover:bg-white transition-all inline-flex items-center gap-2"
+            >
+              <Sparkles size={15} />
+              <span>Submit Project Brief</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

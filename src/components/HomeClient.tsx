@@ -9,7 +9,6 @@ import HowIWorkSection from "./home/HowIWorkSection";
 import NowBuildingSection from "./home/NowBuildingSection";
 import InsightsSection from "./home/InsightsSection";
 import ContactCtaSection from "./home/ContactCtaSection";
-import FooterSection from "./home/FooterSection";
 
 export default function HomeClient() {
   return (
@@ -40,9 +39,6 @@ export default function HomeClient() {
 
       {/* Section J: Contact CTA */}
       <ContactCtaSection />
-
-      {/* Section K: Footer */}
-      <FooterSection />
     </div>
   );
 }

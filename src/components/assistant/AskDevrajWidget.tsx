@@ -222,6 +222,33 @@ export default function AskDevrajWidget() {
             </div>
           </div>
 
+          {/* Quick Tool Shortcuts Bar */}
+          <div className="px-4 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between text-[11px] font-semibold shrink-0">
+            <Link
+              href="/project-estimator"
+              onClick={() => setIsOpen(false)}
+              className="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
+            >
+              <span>Estimator</span>
+            </Link>
+            <span className="text-slate-700">•</span>
+            <Link
+              href="/start-a-project"
+              onClick={() => setIsOpen(false)}
+              className="text-amber-400 hover:text-amber-300 transition-colors flex items-center gap-1"
+            >
+              <span>Start Project</span>
+            </Link>
+            <span className="text-slate-700">•</span>
+            <Link
+              href="/digital-lab"
+              onClick={() => setIsOpen(false)}
+              className="text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1"
+            >
+              <span>Digital Lab</span>
+            </Link>
+          </div>
+
           {/* Chat Messages Stream */}
           <div className="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs sm:text-sm custom-scrollbar bg-slate-950/50">
             {messages.map((msg) => (

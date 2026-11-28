@@ -831,16 +831,22 @@ export default function CaseStudiesClient() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-3 bg-[#111111] text-white hover:bg-white hover:text-[#111111] border-2 border-[#111111] font-bold tracking-widest text-xs uppercase rounded-full px-9 py-4 transition-all duration-300 w-full sm:w-auto"
+                href="/start-a-project"
+                className="inline-flex items-center justify-center gap-3 bg-[#111111] text-white hover:bg-white hover:text-[#111111] border-2 border-[#111111] font-bold tracking-widest text-xs uppercase rounded-full px-8 py-4 transition-all duration-300 w-full sm:w-auto shadow-lg"
               >
-                Discuss a Project <ArrowRight size={18} />
+                Submit Project Brief <ArrowRight size={16} />
               </Link>
               <Link
-                href="/hire"
-                className="inline-flex items-center justify-center gap-3 bg-transparent text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white font-bold tracking-widest text-xs uppercase rounded-full px-9 py-4 transition-all duration-300 w-full sm:w-auto"
+                href="/project-estimator"
+                className="inline-flex items-center justify-center gap-3 bg-white/20 text-[#111111] border-2 border-[#111111]/30 hover:bg-[#111111] hover:text-white font-bold tracking-widest text-xs uppercase rounded-full px-8 py-4 transition-all duration-300 w-full sm:w-auto"
               >
-                Hire as Technology Strategist
+                Estimate Scope &amp; Budget
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-3 bg-transparent text-[#111111] border-2 border-[#111111] hover:bg-[#111111] hover:text-white font-bold tracking-widest text-xs uppercase rounded-full px-8 py-4 transition-all duration-300 w-full sm:w-auto"
+              >
+                Direct Contact
               </Link>
             </div>
           </div>

@@ -2,25 +2,48 @@
 
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquare, ArrowRight } from "lucide-react";
+import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquare, ArrowRight, Sparkles, Calculator, FileText, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics/telemetry";
 
 export default function ContactCtaSection() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) return;
     setLoading(true);
+    setError(null);
 
-    // Register project requirement
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          source: "home-contact-section",
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to submit inquiry.");
+      }
+
+      setReferenceId(data.referenceId || null);
       setSubmitted(true);
+      trackEvent("contact_submit", "/", { source: "home-cta" });
       setForm({ name: "", email: "", message: "" });
-    }, 1200);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to send message. Please try again or email directly.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -108,9 +131,34 @@ export default function ContactCtaSection() {
           </div>
 
           {/* Right Column: Contact Form */}
-          <div className="lg:col-span-6 bg-background/95 backdrop-blur-md border border-layer-border rounded-3xl p-8 shadow-xl">
+          <div className="lg:col-span-6 bg-background/95 backdrop-blur-md border border-layer-border rounded-3xl p-6 sm:p-8 shadow-xl">
+            {/* Quick Pathway Pills */}
+            <div className="grid grid-cols-2 gap-2.5 mb-6 pb-6 border-b border-layer-border">
+              <Link
+                href="/start-a-project"
+                className="p-3 rounded-xl bg-primary/10 border border-primary/20 hover:border-primary/50 text-primary transition-all flex items-center justify-between group"
+              >
+                <div className="flex items-center gap-2">
+                  <FileText size={15} />
+                  <span className="text-xs font-bold uppercase tracking-wider">5-Step Brief</span>
+                </div>
+                <ArrowRight size={13} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+              </Link>
+
+              <Link
+                href="/project-estimator"
+                className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 hover:border-emerald-500/50 text-emerald-400 transition-all flex items-center justify-between group"
+              >
+                <div className="flex items-center gap-2">
+                  <Calculator size={15} />
+                  <span className="text-xs font-bold uppercase tracking-wider">Estimator</span>
+                </div>
+                <ArrowRight size={13} className="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+              </Link>
+            </div>
+
             {submitted ? (
-              <div className="py-12 text-center space-y-4">
+              <div className="py-8 text-center space-y-4">
                 <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 mx-auto flex items-center justify-center">
                   <CheckCircle size={32} />
                 </div>
@@ -118,6 +166,11 @@ export default function ContactCtaSection() {
                 <p className="text-sm text-foreground/80 max-w-sm mx-auto leading-relaxed">
                   Thank you for reaching out. Devraj will personally review your project requirements and respond within 24 hours.
                 </p>
+                {referenceId && (
+                  <div className="text-xs font-mono text-emerald-400 font-bold">
+                    Tracking ID: {referenceId}
+                  </div>
+                )}
                 <button
                   onClick={() => setSubmitted(false)}
                   className="mt-4 px-6 py-2 text-xs font-bold uppercase tracking-wider text-primary border border-primary/30 rounded-full hover:bg-primary/10 transition-colors"
@@ -138,6 +191,13 @@ export default function ContactCtaSection() {
                     Full Contact Page →
                   </Link>
                 </div>
+
+                {error && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+                    <AlertCircle size={15} />
+                    <span>{error}</span>
+                  </div>
+                )}
 
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-foreground/70 mb-1.5 block">

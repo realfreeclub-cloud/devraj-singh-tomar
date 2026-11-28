@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowDown, Sparkles, ShieldCheck, Mail, Phone, MapPin } from "lucide-react";
+import { ArrowRight, ArrowDown, Sparkles, ShieldCheck, Mail, Phone, MapPin, Calculator, FileText, Wrench } from "lucide-react";
 
 export default function HeroSection() {
   return (
@@ -73,7 +73,7 @@ export default function HeroSection() {
           </p>
 
           {/* Primary & Secondary CTAs */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start mb-10">
+          <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start mb-6">
             <Link
               href="#featured-work"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-primary text-background font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-full hover:bg-white hover:text-black transition-all shadow-md hover:shadow-primary/20"
@@ -83,11 +83,39 @@ export default function HeroSection() {
             </Link>
 
             <Link
-              href="#contact"
+              href="/start-a-project"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-secondary text-title border border-layer-border hover:border-primary font-bold uppercase tracking-wider text-xs px-8 py-4 rounded-full hover:text-primary transition-all"
             >
-              <span>Let&apos;s Work Together</span>
-              <ArrowRight size={16} />
+              <Sparkles size={15} />
+              <span>Start a Project</span>
+            </Link>
+          </div>
+
+          {/* Interactive Tools Quick Pathway Badges */}
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-8">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-foreground/50 mr-1">
+              Interactive Tools:
+            </span>
+            <Link
+              href="/project-estimator"
+              className="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <Calculator size={13} />
+              <span>Scope Estimator</span>
+            </Link>
+            <Link
+              href="/start-a-project"
+              className="px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary hover:bg-primary hover:text-white transition-all text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <FileText size={13} />
+              <span>5-Step Brief</span>
+            </Link>
+            <Link
+              href="/digital-lab"
+              className="px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500 hover:text-white transition-all text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <Wrench size={13} />
+              <span>Digital Lab</span>
             </Link>
           </div>
 
