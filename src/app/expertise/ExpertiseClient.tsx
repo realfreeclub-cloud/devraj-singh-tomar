@@ -16,12 +16,12 @@ import {
   Code2,
   Sparkles,
   ChevronRight,
-  Server,
-  Globe,
-  Database,
-  Terminal,
   Activity,
-  Target
+  Target,
+  Calculator,
+  FileText,
+  Wrench,
+  MessageSquare
 } from "lucide-react";
 
 export default function ExpertiseClient() {
@@ -60,6 +60,9 @@ export default function ExpertiseClient() {
       ],
       myRoleDistinction:
         "Strategic consulting, architectural blueprinting, and technical specification (hands-off advisory or lead architectural governance).",
+      estimatorCategory: "business-platform",
+      estimatorLabel: "Calculate Platform Scope",
+      briefCategory: "business-platform",
       projects: [
         { name: "NGIT Edu", slug: "ngit-edu", note: "Sub-millisecond exam evaluation state machine architecture" },
         { name: "T&S Lex Ink Legal", slug: "lexink-legal", note: "Zero-trust corporate law security architecture" },
@@ -86,6 +89,9 @@ export default function ExpertiseClient() {
       ],
       myRoleDistinction:
         "Hands-on full-stack engineering, reactive UI development, state management, and edge deployment.",
+      estimatorCategory: "custom-saas",
+      estimatorLabel: "Estimate Web App Budget",
+      briefCategory: "custom-saas",
       projects: [
         { name: "Divya Jap", slug: "divyajap", note: "Local-first PWA with Web Haptics and Audio synthesis" },
         { name: "The Home Shifting", slug: "the-home-shifting", note: "Sub-1s logistics quote conversion engine" },
@@ -112,6 +118,9 @@ export default function ExpertiseClient() {
       ],
       myRoleDistinction:
         "IT Project Head, sprint orchestration, technical requirements authoring, and delivery accountability.",
+      estimatorCategory: "business-platform",
+      estimatorLabel: "Estimate Delivery Scope",
+      briefCategory: "business-platform",
       projects: [
         { name: "7 Government Medical Colleges", slug: "idps-pratapgarh", note: "Multi-campus public healthcare and academic routing" },
         { name: "IDPS Pratapgarh", slug: "idps-pratapgarh", note: "Campus digital ecosystem and administrative workflows" },
@@ -138,6 +147,9 @@ export default function ExpertiseClient() {
       ],
       myRoleDistinction:
         "Workflow architecture, API integration, webhook automation, and conversion rate optimization (CRO).",
+      estimatorCategory: "business-platform",
+      estimatorLabel: "Calculate Automation Scope",
+      briefCategory: "business-platform",
       projects: [
         { name: "The Home Shifting", slug: "the-home-shifting", note: "2-step instant route estimate and automated dispatch" },
         { name: "IDPS Pratapgarh", slug: "idps-pratapgarh", note: "3-step digital admission funnel eliminating paper forms" },
@@ -164,6 +176,9 @@ export default function ExpertiseClient() {
       ],
       myRoleDistinction:
         "Domain-specific compliance architecture, structured schema engineering, and stakeholder coordination.",
+      estimatorCategory: "healthcare-system",
+      estimatorLabel: "Estimate Institutional System",
+      briefCategory: "healthcare-system",
       projects: [
         { name: "MAZ Dialysis Center", slug: "maz-dialysis-center", note: "3rd largest dialysis facility patient triage portal" },
         { name: "T&S Lex Ink Legal", slug: "lexink-legal", note: "Bar Council-compliant zero-trust corporate legal portal" },
@@ -190,6 +205,9 @@ export default function ExpertiseClient() {
       ],
       myRoleDistinction:
         "Organic search architecture, structured data authoring, and brand visibility strategy (distinct from paid media ad buying).",
+      estimatorCategory: "business-platform",
+      estimatorLabel: "Estimate Organic Growth Stack",
+      briefCategory: "business-platform",
       projects: [
         { name: "45+ Social Media Clients", slug: "ngit-edu", note: "80M+ organic impressions and regional market dominance" },
         { name: "MAZ Dialysis Center", slug: "maz-dialysis-center", note: "Dominant 3-Pack Maps ranking across Eastern UP" },
@@ -200,13 +218,13 @@ export default function ExpertiseClient() {
   return (
     <div className="min-h-screen bg-background pt-[100px] lg:pt-[120px] pb-24 px-6 lg:px-20 overflow-x-hidden">
       {/* 1. HERO SECTION */}
-      <section className="w-full max-w-5xl mx-auto text-center mb-20 lg:mb-28">
+      <section className="w-full max-w-5xl mx-auto text-center mb-16 lg:mb-20">
         <motion.div variants={containerVars} initial="hidden" animate="show">
           {/* Breadcrumb */}
           <motion.div variants={itemVars} className="flex justify-center items-center gap-2 text-xs font-semibold text-foreground/60 mb-6">
             <Link href="/" className="hover:text-primary transition-colors">Home</Link>
             <ChevronRight size={13} />
-            <span className="text-foreground">Strategic Capabilities &amp; Expertise</span>
+            <span className="text-foreground">Strategic Capabilities &amp; Services</span>
           </motion.div>
 
           <motion.div
@@ -230,8 +248,50 @@ export default function ExpertiseClient() {
             variants={itemVars}
             className="text-lg md:text-xl text-foreground leading-relaxed max-w-3xl mx-auto mb-10"
           >
-            I turn business challenges into practical, resilient technology solutions. Explore the 6 foundational pillars across strategy, engineering, product leadership, and digital growth.
+            I turn business challenges into practical, resilient technology solutions. Explore 6 foundational pillars across strategy, engineering, product leadership, and digital growth.
           </motion.p>
+
+          {/* Quick Pathway Utilities Cards */}
+          <motion.div variants={itemVars} className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left max-w-4xl mx-auto mb-10">
+            <Link
+              href="/project-estimator"
+              className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all group"
+            >
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <Calculator size={18} className="text-emerald-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-bold uppercase tracking-wider text-title">Scope &amp; Cost Estimator</span>
+              </div>
+              <p className="text-[11px] text-foreground/70 leading-relaxed">
+                Deterministic price &amp; timeline projections for 6 distinct platform categories.
+              </p>
+            </Link>
+
+            <Link
+              href="/start-a-project"
+              className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 hover:bg-primary/5 transition-all group"
+            >
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <FileText size={18} className="text-primary group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-bold uppercase tracking-wider text-title">5-Step Project Brief</span>
+              </div>
+              <p className="text-[11px] text-foreground/70 leading-relaxed">
+                Submit architectural requirements, launch deadlines, and technical specifications.
+              </p>
+            </Link>
+
+            <Link
+              href="/digital-lab"
+              className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-cyan-500/50 hover:bg-cyan-500/5 transition-all group"
+            >
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <Wrench size={18} className="text-cyan-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-bold uppercase tracking-wider text-title">Digital Lab Suite</span>
+              </div>
+              <p className="text-[11px] text-foreground/70 leading-relaxed">
+                Free client-side developer tools: Crypto, QR Studio, JSON formatter, and Launch Checklist.
+              </p>
+            </Link>
+          </motion.div>
 
           {/* Role Distinction Callout Banner */}
           <motion.div
@@ -277,6 +337,16 @@ export default function ExpertiseClient() {
                       {pillar.title}
                     </h3>
                   </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/contact?service=${pillar.id}`}
+                    className="px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary hover:text-white border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center gap-1.5"
+                  >
+                    <span>Inquire</span>
+                    <ArrowUpRight size={14} />
+                  </Link>
                 </div>
               </div>
 
@@ -329,6 +399,38 @@ export default function ExpertiseClient() {
                 <span>{pillar.myRoleDistinction}</span>
               </div>
 
+              {/* Action Pathways Bar (Phase 6G Enhancement) */}
+              <div className="p-4 rounded-2xl bg-layer/60 border border-layer-border mb-6 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+                  Engagement Pathways:
+                </span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    href={`/project-estimator?category=${pillar.estimatorCategory}`}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 hover:bg-emerald-500 hover:text-white transition-colors text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <Calculator size={13} />
+                    <span>{pillar.estimatorLabel}</span>
+                  </Link>
+
+                  <Link
+                    href={`/start-a-project?category=${pillar.briefCategory}`}
+                    className="px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/25 text-primary hover:bg-primary hover:text-white transition-colors text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <FileText size={13} />
+                    <span>Submit Brief</span>
+                  </Link>
+
+                  <Link
+                    href={`/contact?service=${pillar.id}`}
+                    className="px-3 py-1.5 rounded-lg bg-secondary/40 border border-layer-border text-title hover:border-primary/50 transition-colors text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <MessageSquare size={13} />
+                    <span>Direct Inquiry</span>
+                  </Link>
+                </div>
+              </div>
+
               {/* Related Case Studies Cross-Links */}
               <div className="pt-6 border-t border-layer-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-title">
@@ -353,28 +455,34 @@ export default function ExpertiseClient() {
 
         {/* 3. CLOSING CTA BANNER */}
         <section className="bg-primary rounded-[3rem] p-10 lg:p-16 text-center relative overflow-hidden">
-          <div className="relative z-10 max-w-2xl mx-auto">
+          <div className="relative z-10 max-w-3xl mx-auto">
             <span className="text-xs font-black uppercase tracking-widest text-[#222222] block mb-3">
-              Strategic Consultation
+              Strategic Consultation &bull; Guaranteed 24-Hour SLA
             </span>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#111111] uppercase tracking-tight mb-4">
               Need Architecture or Strategic Direction?
             </h2>
-            <p className="text-[#222222] font-medium text-sm sm:text-base mb-8">
+            <p className="text-[#222222] font-medium text-sm sm:text-base mb-8 max-w-xl mx-auto leading-relaxed">
               Let&apos;s evaluate your current digital architecture, identify scaling bottlenecks, and engineer practical solutions.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/contact"
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#111111] text-white hover:bg-white hover:text-[#111111] font-bold text-xs uppercase tracking-widest transition-all"
+                href="/start-a-project"
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#111111] text-white hover:bg-white hover:text-[#111111] font-bold text-xs uppercase tracking-widest transition-all shadow-lg"
               >
-                Discuss a Project
+                Submit Project Brief
               </Link>
               <Link
-                href="/case-studies"
+                href="/project-estimator"
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-white/20 text-[#111111] hover:bg-[#111111] hover:text-white font-bold text-xs uppercase tracking-widest transition-all border border-[#111111]/20"
+              >
+                Calculate Scope &amp; Cost
+              </Link>
+              <Link
+                href="/contact"
                 className="w-full sm:w-auto px-8 py-4 rounded-full bg-transparent border-2 border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white font-bold text-xs uppercase tracking-widest transition-all"
               >
-                Explore Case Studies
+                Direct Inquiry
               </Link>
             </div>
           </div>

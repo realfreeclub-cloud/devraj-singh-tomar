@@ -1,9 +1,26 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, AlertCircle } from "lucide-react";
+import { 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Send, 
+  MessageSquare, 
+  CheckCircle2, 
+  AlertCircle,
+  Clock,
+  Sparkles,
+  Calculator,
+  FileText,
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  MessageCircle
+} from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState, useEffect } from "react";
 
 const LinkedinIcon = ({ size = 24 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
@@ -35,12 +52,33 @@ const GithubIcon = ({ size = 24 }: { size?: number }) => (
   </svg>
 );
 
-export default function Contact() {
+const SERVICE_LABELS: Record<string, string> = {
+  "technology-strategy": "Technology Strategy & Architecture",
+  "digital-product-development": "Digital Product Development",
+  "project-leadership": "Project & Product Leadership",
+  "business-automation": "Business Automation & Systems",
+  "digital-transformation": "Industry Digital Transformation",
+  "digital-growth": "Digital Growth & Search Strategy",
+  "custom-saas": "Custom SaaS / Multi-Tenant Platform",
+  "business-platform": "High-Performance Business Platform",
+  "healthcare-system": "Healthcare & Clinic Portal System",
+  "legal-enterprise": "Legal & Practice Management Enterprise",
+};
+
+export default function ContactClient() {
+  const searchParams = useSearchParams();
+  const serviceParam = searchParams.get("service") || searchParams.get("category") || "";
+  const intentParam = searchParams.get("intent") || "";
+  const budgetParam = searchParams.get("budget") || "";
+
+  const [activeServiceLabel, setActiveServiceLabel] = useState<string>("");
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     organization: "",
+    subject: "",
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,6 +87,31 @@ export default function Contact() {
     message: string;
     referenceId?: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (serviceParam) {
+      const resolved = SERVICE_LABELS[serviceParam] || serviceParam.replace(/-/g, " ");
+      setActiveServiceLabel(resolved);
+      setFormData((prev) => {
+        if (!prev.message) {
+          const starter = `Hi Devraj,\n\nI would like to consult with you regarding ${resolved}.${
+            budgetParam ? ` Estimated budget range: ${budgetParam}.` : ""
+          }\n\nHere are our key project goals and timeline expectations: `;
+          return {
+            ...prev,
+            subject: `Consultation Request: ${resolved}`,
+            message: starter,
+          };
+        }
+        return prev;
+      });
+    } else if (intentParam) {
+      setFormData((prev) => ({
+        ...prev,
+        subject: `Inquiry: ${intentParam}`,
+      }));
+    }
+  }, [serviceParam, intentParam, budgetParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +124,7 @@ export default function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          source: "contact-page",
+          source: serviceParam ? `contact-page-${serviceParam}` : "contact-page",
         }),
       });
 
@@ -76,7 +139,7 @@ export default function Contact() {
         referenceId: data.referenceId,
         message: data.message || "Thank you. Your message has been received.",
       });
-      setFormData({ name: "", email: "", phone: "", organization: "", message: "" });
+      setFormData({ name: "", email: "", phone: "", organization: "", subject: "", message: "" });
     } catch (err: unknown) {
       setSubmitResult({
         type: "error",
@@ -87,79 +150,192 @@ export default function Contact() {
     }
   };
 
+  const whatsappMessage = encodeURIComponent(
+    activeServiceLabel
+      ? `Hi Devraj, I'm reaching out regarding ${activeServiceLabel}. Could we discuss availability and next steps?`
+      : "Hi Devraj, I would like to discuss a technology project with you."
+  );
+
   return (
-    <div className="pt-32 pb-16 min-h-screen px-6 lg:px-16 container-custom mx-auto max-w-6xl">
+    <div className="pt-32 pb-20 min-h-screen px-6 lg:px-16 container-custom mx-auto max-w-6xl">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-        <h1 className="text-4xl md:text-5xl font-bold mb-6 text-title">
-          Let&apos;s <span className="text-primary">Connect</span>
-        </h1>
-        <p className="text-foreground text-lg mb-16 max-w-2xl opacity-80">
-          Interested in working together or mapping out your next digital venture? Say hello.
-        </p>
+        
+        {/* Header */}
+        <div className="mb-12">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-4">
+            <Sparkles size={14} />
+            Direct Engagement &amp; Advisory
+          </div>
+          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-title tracking-tight">
+            Let&apos;s Build Something <span className="text-primary">Exceptional</span>
+          </h1>
+          <p className="text-foreground text-base md:text-lg max-w-3xl opacity-80 leading-relaxed">
+            Whether you need hands-on technical architecture, executive IT project management, or disciplined digital product engineering, reach out directly.
+          </p>
+        </div>
 
-        <div className="flex flex-col lg:flex-row gap-12 lg:gap-20">
+        {/* Quick Pathway Cards (Estimator & Brief Wizard) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+          <Link
+            href="/start-a-project"
+            className="group p-5 rounded-2xl bg-secondary/15 border border-layer-border hover:border-primary/40 transition-all flex items-start justify-between gap-4"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary group-hover:text-background transition-colors">
+                <FileText size={20} />
+              </div>
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1">
+                  Structured Spec Ready?
+                </span>
+                <h4 className="text-sm sm:text-base font-bold text-title mb-1">
+                  Launch the 5-Step Project Brief Intake
+                </h4>
+                <p className="text-xs text-foreground/70 leading-relaxed">
+                  Submit technical scope, target launch dates, and architecture choices directly to my pipeline.
+                </p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-primary shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all mt-2" />
+          </Link>
 
-          {/* Left Column - Contact Info */}
-          <div className="lg:w-1/3 flex flex-col gap-10">
+          <Link
+            href="/project-estimator"
+            className="group p-5 rounded-2xl bg-secondary/15 border border-layer-border hover:border-primary/40 transition-all flex items-start justify-between gap-4"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-emerald-500 group-hover:text-background transition-colors">
+                <Calculator size={20} />
+              </div>
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 block mb-1">
+                  Need Transparent Numbers?
+                </span>
+                <h4 className="text-sm sm:text-base font-bold text-title mb-1">
+                  Calculate Instant Scope &amp; Budget
+                </h4>
+                <p className="text-xs text-foreground/70 leading-relaxed">
+                  Interactive pricing engine covering 6 archetypes, timelines, add-ons, and currency conversion.
+                </p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-emerald-400 shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all mt-2" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
+
+          {/* Left Column - Contact Info & Trust Cards */}
+          <div className="lg:w-1/3 flex flex-col gap-8">
+            
+            {/* SLA Trust Badge */}
+            <div className="p-5 rounded-2xl bg-layer border border-layer-border shadow-sm">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  Active Response SLA
+                </span>
+              </div>
+              <p className="text-xs text-foreground/85 leading-relaxed mb-3">
+                I personally review every inquiry within <strong className="text-title">24 hours</strong>. Average initial response turnaround is under <strong className="text-primary font-mono">4 hours</strong> on business days.
+              </p>
+              <div className="flex items-center gap-2 text-[11px] font-mono text-foreground/60 border-t border-layer-border pt-2.5">
+                <Clock size={12} className="text-primary" />
+                <span>IST (UTC +5:30) &bull; Mon &ndash; Sat</span>
+              </div>
+            </div>
+
+            {/* Direct Instant WhatsApp Trigger */}
+            <a
+              href={`https://wa.me/919140946121?text=${whatsappMessage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition-all flex items-center justify-between group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                  <MessageCircle size={22} />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                    Fast-Track WhatsApp
+                  </h4>
+                  <p className="text-xs text-foreground/80 font-mono">+91 9140946121</p>
+                </div>
+              </div>
+              <span className="text-xs font-bold text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                Chat Now <ArrowRight size={13} />
+              </span>
+            </a>
+
+            {/* Standard Contact Info */}
             <div>
-              <h3 className="text-xl font-bold mb-6 flex items-center gap-2 text-title">
-                <MessageSquare className="text-primary" size={24} />
-                Contact Info
+              <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-title">
+                <MessageSquare className="text-primary" size={20} />
+                Contact Information
               </h3>
 
-              <div className="flex flex-col gap-6">
-                <a href="mailto:hello@devrajsinghtomar.com" className="flex items-start gap-4 text-foreground hover:text-primary transition-colors cursor-none group">
-                  <div className="w-12 h-12 bg-layer border border-layer-border rounded-xl flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-                    <Mail size={20} />
+              <div className="flex flex-col gap-4">
+                <a href="mailto:hello@devrajsinghtomar.com" className="flex items-start gap-3.5 text-foreground hover:text-primary transition-colors group p-3 rounded-xl hover:bg-layer/60">
+                  <div className="w-10 h-10 bg-layer border border-layer-border rounded-xl flex items-center justify-center group-hover:bg-primary/10 transition-colors shrink-0">
+                    <Mail size={18} />
                   </div>
                   <div>
-                    <h4 className="text-title font-medium mb-1">Email</h4>
-                    <p className="opacity-80">hello@devrajsinghtomar.com</p>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-title mb-0.5">Direct Email</h4>
+                    <p className="text-xs opacity-80 font-mono">hello@devrajsinghtomar.com</p>
                   </div>
                 </a>
 
-                <a href="tel:+919140946121" className="flex items-start gap-4 text-foreground hover:text-primary transition-colors cursor-none group">
-                  <div className="w-12 h-12 bg-layer border border-layer-border rounded-xl flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-                    <Phone size={20} />
+                <a href="tel:+919140946121" className="flex items-start gap-3.5 text-foreground hover:text-primary transition-colors group p-3 rounded-xl hover:bg-layer/60">
+                  <div className="w-10 h-10 bg-layer border border-layer-border rounded-xl flex items-center justify-center group-hover:bg-primary/10 transition-colors shrink-0">
+                    <Phone size={18} />
                   </div>
                   <div>
-                    <h4 className="text-title font-medium mb-1">Phone</h4>
-                    <p className="opacity-80">+91 9140946121</p>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-title mb-0.5">Direct Telephone</h4>
+                    <p className="text-xs opacity-80 font-mono">+91 9140946121</p>
                   </div>
                 </a>
 
-                <div className="flex items-start gap-4 text-foreground group">
-                  <div className="w-12 h-12 bg-layer border border-layer-border rounded-xl flex items-center justify-center">
-                    <MapPin size={20} />
+                <div className="flex items-start gap-3.5 text-foreground p-3 rounded-xl bg-layer/40">
+                  <div className="w-10 h-10 bg-layer border border-layer-border rounded-xl flex items-center justify-center shrink-0">
+                    <MapPin size={18} />
                   </div>
                   <div>
-                    <h4 className="text-title font-medium mb-1">Location</h4>
-                    <p className="opacity-80">chokhani square, 309, Sector 18, Noida, Uttar Pradesh 201301</p>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-title mb-0.5">Headquarters</h4>
+                    <p className="text-xs opacity-80 leading-relaxed">
+                      Chokhani Square, 309, Sector 18, Noida, Uttar Pradesh 201301
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
+            {/* Social Links */}
             <div>
-              <h3 className="text-xl font-bold mb-6 text-title">Socials</h3>
-              <div className="flex flex-wrap items-center gap-4">
-                <Link href="https://www.linkedin.com/in/devraj-singh-tomar-it/" className="p-4 bg-layer border border-layer-border rounded-xl hover:bg-[#0077b5] hover:text-white transition-colors text-foreground cursor-none" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                  <LinkedinIcon size={24} />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/60 mb-3">
+                Verified Social &amp; Developer Profiles
+              </h3>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link href="https://www.linkedin.com/in/devraj-singh-tomar-it/" className="p-3 bg-layer border border-layer-border rounded-xl hover:bg-[#0077b5] hover:text-white transition-colors text-foreground" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <LinkedinIcon size={18} />
                 </Link>
-                <Link href="https://www.instagram.com/devraj_singh_tomar__/" className="p-4 bg-layer border border-layer-border rounded-xl hover:bg-[#E1306C] hover:text-white transition-colors text-foreground cursor-none" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                  <InstagramIcon size={24} />
+                <Link href="https://github.com/devrajsingh-tomar" className="p-3 bg-layer border border-layer-border rounded-xl hover:bg-[#333333] hover:text-white transition-colors text-foreground" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <GithubIcon size={18} />
                 </Link>
-                <Link href="https://www.facebook.com/DevrajSinghTomarIT" className="p-4 bg-layer border border-layer-border rounded-xl hover:bg-[#1877F2] hover:text-white transition-colors text-foreground cursor-none" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                  <FacebookIcon size={24} />
+                <Link href="https://dev.to/devraj_singh_tomar" className="p-3 bg-layer border border-layer-border rounded-xl hover:bg-[#000000] hover:text-white transition-colors text-foreground" target="_blank" rel="noopener noreferrer" aria-label="Dev.to">
+                  <DevToIcon size={18} />
                 </Link>
-                <Link href="https://dev.to/devraj_singh_tomar" className="p-4 bg-layer border border-layer-border rounded-xl hover:bg-[#000000] hover:text-white transition-colors text-foreground cursor-none" target="_blank" rel="noopener noreferrer" aria-label="Dev.to">
-                  <DevToIcon size={24} />
+                <Link href="https://medium.com/@devrajsinghtomar" className="p-3 bg-layer border border-layer-border rounded-xl hover:bg-[#000000] hover:text-white transition-colors text-foreground" target="_blank" rel="noopener noreferrer" aria-label="Medium">
+                  <MediumIcon size={18} />
                 </Link>
-                <Link href="https://medium.com/@devrajsinghtomar" className="p-4 bg-layer border border-layer-border rounded-xl hover:bg-[#000000] hover:text-white transition-colors text-foreground cursor-none" target="_blank" rel="noopener noreferrer" aria-label="Medium">
-                  <MediumIcon size={24} />
+                <Link href="https://www.instagram.com/devraj_singh_tomar__/" className="p-3 bg-layer border border-layer-border rounded-xl hover:bg-[#E1306C] hover:text-white transition-colors text-foreground" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                  <InstagramIcon size={18} />
                 </Link>
-                <Link href="https://github.com/devrajsingh-tomar" className="p-4 bg-layer border border-layer-border rounded-xl hover:bg-[#333333] hover:text-white transition-colors text-foreground cursor-none" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                  <GithubIcon size={24} />
+                <Link href="https://www.facebook.com/DevrajSinghTomarIT" className="p-3 bg-layer border border-layer-border rounded-xl hover:bg-[#1877F2] hover:text-white transition-colors text-foreground" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                  <FacebookIcon size={18} />
                 </Link>
               </div>
             </div>
@@ -167,10 +343,33 @@ export default function Contact() {
 
           {/* Right Column - Form */}
           <div className="lg:w-2/3">
-            <div className="bg-layer border border-layer-border rounded-3xl p-8 md:p-12 shadow-xl shadow-primary/5 relative overflow-hidden">
+            <div className="bg-layer border border-layer-border rounded-3xl p-6 sm:p-10 shadow-xl shadow-primary/5 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-              <h2 className="text-2xl font-bold mb-8 text-title">Send a Message</h2>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <h2 className="text-2xl font-bold text-title">Send a Direct Message</h2>
+                <div className="flex items-center gap-1.5 text-xs text-foreground/60">
+                  <ShieldCheck size={14} className="text-primary" />
+                  <span>Dual Encrypted &bull; 100% Confidential</span>
+                </div>
+              </div>
+
+              {/* Service Intent Indicator */}
+              {activeServiceLabel && (
+                <div className="mb-6 p-3 rounded-xl bg-primary/10 border border-primary/20 text-xs flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles size={14} className="text-primary shrink-0" />
+                    <span>Inquiring about: <strong className="text-primary">{activeServiceLabel}</strong></span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveServiceLabel("")}
+                    className="text-foreground/60 hover:text-foreground text-[11px] underline"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
 
               {submitResult?.type === "success" && (
                 <div className="mb-6 p-5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-400 space-y-2 relative z-10">
@@ -198,80 +397,108 @@ export default function Contact() {
 
               <form 
                 onSubmit={handleSubmit} 
-                className="flex flex-col gap-6 relative z-10"
-                {...({ toolname: "contact_devraj", tooldescription: "Submit a project inquiry or message to Devraj Singh Tomar" } as Record<string, string>)}
+                className="flex flex-col gap-5 relative z-10"
               >
-                <div className="flex flex-col md:flex-row gap-6">
+                <div className="flex flex-col md:flex-row gap-5">
                   <div className="flex-1">
-                    <label className="block text-sm font-medium text-foreground opacity-60 mb-2">Your Name *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+                      Your Full Name *
+                    </label>
                     <input
                       type="text"
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-background border border-layer-border rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title"
-                      placeholder="John Doe"
+                      className="w-full bg-background border border-layer-border rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title text-sm"
+                      placeholder="e.g. Rahul Sharma"
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="block text-sm font-medium text-foreground opacity-60 mb-2">Email Address *</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+                      Corporate / Work Email *
+                    </label>
                     <input
                       type="email"
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-background border border-layer-border rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title"
-                      placeholder="john@example.com"
+                      className="w-full bg-background border border-layer-border rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title text-sm"
+                      placeholder="rahul@company.com"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-6">
+                <div className="flex flex-col md:flex-row gap-5">
                   <div className="flex-1">
-                    <label className="block text-sm font-medium text-foreground opacity-60 mb-2">Phone / WhatsApp (Optional)</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+                      Phone / WhatsApp Number
+                    </label>
                     <input
                       type="text"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full bg-background border border-layer-border rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title"
+                      className="w-full bg-background border border-layer-border rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title text-sm"
                       placeholder="+91 9876543210"
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="block text-sm font-medium text-foreground opacity-60 mb-2">Organization / Venture (Optional)</label>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+                      Company / Organization Name
+                    </label>
                     <input
                       type="text"
                       value={formData.organization}
                       onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                      className="w-full bg-background border border-layer-border rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title"
-                      placeholder="e.g. Acme Innovations"
+                      className="w-full bg-background border border-layer-border rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title text-sm"
+                      placeholder="Acme Innovations Ltd."
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-foreground opacity-60 mb-2">Message & Project Scope *</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+                    Subject / Discussion Topic
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.subject}
+                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    className="w-full bg-background border border-layer-border rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title text-sm"
+                    placeholder="e.g. Next.js Enterprise Migration & Advisory"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+                    Project Scope, Questions, or Architecture Needs *
+                  </label>
                   <textarea
-                    rows={6}
+                    rows={5}
                     required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full bg-background border border-layer-border rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title"
-                    placeholder="Describe your project, technology challenges, or strategic advisory requirements..."
+                    className="w-full bg-background border border-layer-border rounded-xl px-4 py-3.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-title text-sm leading-relaxed"
+                    placeholder="Describe your current tech stack, primary challenges, scale expectations, and target timeline..."
                   ></textarea>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 transition-all disabled:opacity-70 mt-4 md:w-max shadow-[0_0_20px_rgba(79,70,229,0.2)] cursor-none"
-                >
-                  {isSubmitting ? "Sending..." : (
-                    <>
-                      Send Message <Send size={18} />
-                    </>
-                  )}
-                </button>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all disabled:opacity-70 shadow-[0_0_20px_rgba(79,70,229,0.2)] text-xs uppercase tracking-wider cursor-pointer"
+                  >
+                    {isSubmitting ? "Dispatching Message..." : (
+                      <>
+                        Send Inquiry <Send size={16} />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-[11px] text-foreground/60">
+                    No spam, no vendor lists. Strict privacy guaranteed.
+                  </p>
+                </div>
               </form>
             </div>
           </div>
