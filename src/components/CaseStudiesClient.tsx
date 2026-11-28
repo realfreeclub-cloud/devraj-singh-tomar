@@ -19,7 +19,10 @@ import {
   X,
   Sparkles,
   BookOpen,
-  Layers
+  Layers,
+  SlidersHorizontal,
+  CheckSquare,
+  Square
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import {
@@ -27,11 +30,17 @@ import {
   socialProjects,
   getAllCaseStudies,
 } from "@/data/projectsData";
+import SolutionMatcher from "@/components/projects/SolutionMatcher";
 
 export default function CaseStudiesClient() {
   const [activeTab, setActiveTab] = useState<"web" | "social">("web");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedRole, setSelectedRole] = useState<string>("All");
+  const [selectedTech, setSelectedTech] = useState<string>("All");
+  const [onlyCaseStudies, setOnlyCaseStudies] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<"default" | "name" | "techCount">("default");
+  const [matcherOpen, setMatcherOpen] = useState<boolean>(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   const containerVars = {
@@ -58,11 +67,51 @@ export default function CaseStudiesClient() {
     "Media & News",
   ];
 
-  // Filtered Web Projects
+  const roles = [
+    "All",
+    "CTO Advisory",
+    "Full-Stack Architecture",
+    "SEO & Brand Strategy",
+    "Digital Transformation",
+  ];
+
+  const techStacks = [
+    "All",
+    "Next.js",
+    "React",
+    "Node.js",
+    "TypeScript",
+    "Tailwind CSS",
+    "MongoDB",
+  ];
+
+  // Filtered Web Projects with Multi-Facet Criteria
   const filteredProjects = useMemo(() => {
-    return webProjects.filter((project) => {
+    const list = webProjects.filter((project) => {
       const matchesCategory =
         selectedCategory === "All" || project.category === selectedCategory;
+
+      const matchesRole =
+        selectedRole === "All" ||
+        (selectedRole === "CTO Advisory" && project.role.toLowerCase().includes("cto")) ||
+        (selectedRole === "Full-Stack Architecture" &&
+          (project.role.toLowerCase().includes("full-stack") ||
+            project.role.toLowerCase().includes("architect"))) ||
+        (selectedRole === "SEO & Brand Strategy" &&
+          (project.role.toLowerCase().includes("seo") ||
+            project.role.toLowerCase().includes("brand"))) ||
+        (selectedRole === "Digital Transformation" &&
+          project.role.toLowerCase().includes("transformation"));
+
+      const matchesTech =
+        selectedTech === "All" ||
+        project.tech.some(
+          (t) =>
+            t.toLowerCase() === selectedTech.toLowerCase() ||
+            t.toLowerCase().includes(selectedTech.toLowerCase())
+        );
+
+      const matchesCaseStudy = !onlyCaseStudies || project.hasCaseStudy;
 
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
@@ -74,9 +123,30 @@ export default function CaseStudiesClient() {
         project.role.toLowerCase().includes(q) ||
         project.tech.some((t) => t.toLowerCase().includes(q));
 
-      return matchesCategory && matchesSearch;
+      return (
+        matchesCategory &&
+        matchesRole &&
+        matchesTech &&
+        matchesCaseStudy &&
+        matchesSearch
+      );
     });
-  }, [searchQuery, selectedCategory]);
+
+    if (sortBy === "name") {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortBy === "techCount") {
+      return [...list].sort((a, b) => b.tech.length - a.tech.length);
+    }
+    return list;
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedRole,
+    selectedTech,
+    onlyCaseStudies,
+    sortBy,
+  ]);
 
   const featuredCaseList = useMemo(() => {
     return getAllCaseStudies();
@@ -85,7 +155,19 @@ export default function CaseStudiesClient() {
   const handleResetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("All");
+    setSelectedRole("All");
+    setSelectedTech("All");
+    setOnlyCaseStudies(false);
+    setSortBy("default");
   };
+
+  const hasActiveFilters =
+    Boolean(searchQuery) ||
+    selectedCategory !== "All" ||
+    selectedRole !== "All" ||
+    selectedTech !== "All" ||
+    onlyCaseStudies ||
+    sortBy !== "default";
 
   // AEO FAQS
   const faqs = [
@@ -203,10 +285,10 @@ export default function CaseStudiesClient() {
                   transition={{ duration: 0.3 }}
                   className="space-y-16"
                 >
-                  {/* SEARCH & FILTER CONTROLS */}
+                  {/* SEARCH & MULTI-FACET FILTER CONTROLS */}
                   <div className="p-6 sm:p-8 rounded-3xl bg-secondary/20 border border-layer-border space-y-6">
-                    {/* Search Input Bar */}
-                    <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+                    {/* Top Row: Search Input + Solution Matcher Button */}
+                    <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
                       <div className="relative flex-1">
                         <Search
                           size={18}
@@ -230,12 +312,21 @@ export default function CaseStudiesClient() {
                         )}
                       </div>
 
+                      {/* Interactive Solution Matcher Modal Launcher */}
+                      <button
+                        onClick={() => setMatcherOpen(true)}
+                        className="px-5 py-3.5 bg-gradient-to-r from-amber-500 via-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-2xl text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 shrink-0 group active:scale-95"
+                      >
+                        <Sparkles size={16} className="text-slate-950 group-hover:rotate-12 transition-transform" />
+                        <span>Find My Solution Matcher</span>
+                      </button>
+
                       {/* Active Results Counter & Reset */}
                       <div className="flex items-center gap-3 text-xs font-semibold text-foreground/70 shrink-0">
                         <span>
                           Showing <strong className="text-primary">{filteredProjects.length}</strong> of {webProjects.length}
                         </span>
-                        {(searchQuery || selectedCategory !== "All") && (
+                        {hasActiveFilters && (
                           <button
                             onClick={handleResetFilters}
                             className="px-3 py-1.5 rounded-full bg-layer/40 border border-layer-border hover:border-primary text-primary transition-colors inline-flex items-center gap-1.5"
@@ -263,6 +354,117 @@ export default function CaseStudiesClient() {
                         </button>
                       ))}
                     </div>
+
+                    {/* Secondary Facet Controls: Role, Tech Stack, Case Study Only & Sorting */}
+                    <div className="pt-4 border-t border-layer-border/80 flex flex-wrap items-center justify-between gap-4 text-xs">
+                      <div className="flex flex-wrap items-center gap-3">
+                        {/* Role Facet */}
+                        <div className="flex items-center gap-1.5 bg-background/80 border border-layer-border rounded-xl px-3 py-1.5">
+                          <span className="text-foreground/50 font-medium">Role:</span>
+                          <select
+                            value={selectedRole}
+                            onChange={(e) => setSelectedRole(e.target.value)}
+                            className="bg-transparent text-foreground font-semibold focus:outline-none cursor-pointer"
+                          >
+                            {roles.map((r) => (
+                              <option key={r} value={r} className="bg-slate-950 text-white">
+                                {r}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Tech Stack Facet */}
+                        <div className="flex items-center gap-1.5 bg-background/80 border border-layer-border rounded-xl px-3 py-1.5">
+                          <span className="text-foreground/50 font-medium">Tech:</span>
+                          <select
+                            value={selectedTech}
+                            onChange={(e) => setSelectedTech(e.target.value)}
+                            className="bg-transparent text-foreground font-semibold focus:outline-none cursor-pointer"
+                          >
+                            {techStacks.map((t) => (
+                              <option key={t} value={t} className="bg-slate-950 text-white">
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Case Study Only Toggle */}
+                        <button
+                          onClick={() => setOnlyCaseStudies(!onlyCaseStudies)}
+                          className={`px-3 py-1.5 rounded-xl border font-semibold flex items-center gap-1.5 transition-colors ${
+                            onlyCaseStudies
+                              ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                              : "bg-background/80 text-foreground/70 border-layer-border hover:border-primary/40 hover:text-foreground"
+                          }`}
+                        >
+                          <BookOpen size={13} />
+                          <span>Case Studies Only</span>
+                        </button>
+                      </div>
+
+                      {/* Sort Selector */}
+                      <div className="flex items-center gap-1.5 bg-background/80 border border-layer-border rounded-xl px-3 py-1.5">
+                        <span className="text-foreground/50 font-medium">Sort:</span>
+                        <select
+                          value={sortBy}
+                          onChange={(e) => setSortBy(e.target.value as any)}
+                          className="bg-transparent text-foreground font-semibold focus:outline-none cursor-pointer"
+                        >
+                          <option value="default" className="bg-slate-950 text-white">Featured Default</option>
+                          <option value="name" className="bg-slate-950 text-white">Name (A - Z)</option>
+                          <option value="techCount" className="bg-slate-950 text-white">Tech Complexity</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Active Filter Chips */}
+                    {hasActiveFilters && (
+                      <div className="flex flex-wrap items-center gap-2 pt-2">
+                        <span className="text-[11px] text-foreground/50">Active Filters:</span>
+                        {selectedCategory !== "All" && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold flex items-center gap-1">
+                            Category: {selectedCategory}
+                            <button onClick={() => setSelectedCategory("All")} className="hover:text-white">
+                              <X size={10} />
+                            </button>
+                          </span>
+                        )}
+                        {selectedRole !== "All" && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold flex items-center gap-1">
+                            Role: {selectedRole}
+                            <button onClick={() => setSelectedRole("All")} className="hover:text-white">
+                              <X size={10} />
+                            </button>
+                          </span>
+                        )}
+                        {selectedTech !== "All" && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold flex items-center gap-1">
+                            Tech: {selectedTech}
+                            <button onClick={() => setSelectedTech("All")} className="hover:text-white">
+                              <X size={10} />
+                            </button>
+                          </span>
+                        )}
+                        {onlyCaseStudies && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-semibold flex items-center gap-1">
+                            Case Studies Only
+                            <button onClick={() => setOnlyCaseStudies(false)} className="hover:text-white">
+                              <X size={10} />
+                            </button>
+                          </span>
+                        )}
+                        {searchQuery && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold flex items-center gap-1">
+                            Keyword: &quot;{searchQuery}&quot;
+                            <button onClick={() => setSearchQuery("")} className="hover:text-white">
+                              <X size={10} />
+                            </button>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* ALL FILTERED PROJECTS GRID */}
@@ -646,6 +848,12 @@ export default function CaseStudiesClient() {
           <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-[#111] rounded-full blur-3xl opacity-20 mix-blend-overlay" />
         </section>
       </div>
+
+      {/* Guided Solution Matcher Modal */}
+      <SolutionMatcher
+        isOpen={matcherOpen}
+        onClose={() => setMatcherOpen(false)}
+      />
     </div>
   );
 }
