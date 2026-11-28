@@ -74,6 +74,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly',
       priority: 0.5,
     },
+    {
+      url: `${baseUrl}/project-estimator`,
+      lastModified: today,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/start-a-project`,
+      lastModified: today,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/digital-lab`,
+      lastModified: today,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
   ]
 
   // Blog post routes (auto-generated from data)
