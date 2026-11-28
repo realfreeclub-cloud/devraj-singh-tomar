@@ -15,7 +15,12 @@ import {
   CheckCircle2,
   AlertCircle,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  BarChart3,
+  Calculator,
+  Bot,
+  Home,
+  Image as ImageIcon
 } from "lucide-react";
 
 interface DashboardStats {
@@ -184,27 +189,27 @@ export default function AdminDashboardPage() {
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <Link
-            href="/admin/projects"
+            href="/admin/analytics"
             className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 transition-all text-center group"
           >
-            <FolderGit2 size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-xs font-bold text-title block">Add Project</span>
+            <BarChart3 size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-bold text-title block">Telemetry Stats</span>
           </Link>
 
           <Link
-            href="/admin/blog"
+            href="/admin/assistant"
             className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 transition-all text-center group"
           >
-            <BookOpen size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-xs font-bold text-title block">Write Article</span>
+            <Bot size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-bold text-title block">AI Assistant KB</span>
           </Link>
 
           <Link
-            href="/admin/ventures"
+            href="/admin/estimator"
             className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 transition-all text-center group"
           >
-            <Rocket size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-xs font-bold text-title block">Add Venture</span>
+            <Calculator size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-bold text-title block">Estimator Rules</span>
           </Link>
 
           <Link
@@ -212,23 +217,23 @@ export default function AdminDashboardPage() {
             className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 transition-all text-center group"
           >
             <MessageSquare size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-xs font-bold text-title block">View Inquiries</span>
+            <span className="text-xs font-bold text-title block">Inquiries CRM</span>
           </Link>
 
           <Link
-            href="/admin/homepage"
+            href="/admin/projects"
             className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 transition-all text-center group"
           >
             <FolderGit2 size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-xs font-bold text-title block">Homepage CMS</span>
+            <span className="text-xs font-bold text-title block">Projects &amp; Cases</span>
           </Link>
 
           <Link
-            href="/admin/media"
+            href="/admin/blog"
             className="p-4 rounded-2xl bg-secondary/20 border border-layer-border hover:border-primary/50 transition-all text-center group"
           >
-            <FolderGit2 size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
-            <span className="text-xs font-bold text-title block">Media Library</span>
+            <BookOpen size={20} className="text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-bold text-title block">Insights / Blog</span>
           </Link>
         </div>
       </div>

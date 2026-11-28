@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics/telemetry";
 
 import CryptoHasherTool from "./tools/CryptoHasherTool";
 import QrCodeStudioTool from "./tools/QrCodeStudioTool";
@@ -84,7 +85,10 @@ export default function DigitalLabClient() {
           return (
             <button
               key={tool.id}
-              onClick={() => setActiveToolId(tool.id)}
+              onClick={() => {
+                setActiveToolId(tool.id);
+                trackEvent("lab_tool_used", "/digital-lab", { toolId: tool.id });
+              }}
               className={`px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all border ${
                 isActive
                   ? "bg-primary text-background border-primary shadow-md"

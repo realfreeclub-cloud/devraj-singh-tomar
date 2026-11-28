@@ -19,6 +19,8 @@ import {
   CmsKnowledgeItem,
   CmsAssistantQueryLog,
   CmsEstimatorConfig,
+  CmsAnalyticsEvent,
+  CmsAnalyticsSummary,
 } from "./types";
 
 let indexesInitialized = false;
@@ -876,5 +878,90 @@ export class MongoCmsStore {
       { upsert: true }
     );
     return updated;
+  }
+
+  // --- TELEMETRY & ANALYTICS ---
+  async recordAnalyticsEvent(event: CmsAnalyticsEvent): Promise<CmsAnalyticsEvent> {
+    const db = await this.getDbInstance();
+    await db.collection("cms_analytics_events").insertOne({ ...event });
+
+    const dateKey = event.timestamp.split("T")[0];
+    const isPageView = event.type === "page_view";
+
+    const incQuery: Record<string, number> = {
+      [`totalCounts.${event.type}`]: 1,
+      [`deviceTallies.${event.deviceType}`]: 1,
+      [`referrerTallies.${event.referrerCategory}`]: 1,
+      [isPageView ? `dailyStats.${dateKey}.views` : `dailyStats.${dateKey}.interactions`]: 1,
+    };
+
+    if (event.path) {
+      const sanitizedPath = event.path.replace(/\./g, "_").replace(/\$/g, "_");
+      incQuery[`pageTallies.${sanitizedPath}`] = 1;
+    }
+
+    await db.collection("cms_analytics_summary").updateOne(
+      { _id: "summary" as any },
+      { $inc: incQuery },
+      { upsert: true }
+    );
+
+    return event;
+  }
+
+  async getAnalyticsSummary(): Promise<CmsAnalyticsSummary> {
+    const db = await this.getDbInstance();
+    const doc = await db.collection("cms_analytics_summary").findOne({ _id: "summary" as any });
+    const recent = await db
+      .collection("cms_analytics_events")
+      .find({})
+      .sort({ timestamp: -1 })
+      .limit(60)
+      .toArray();
+
+    const data: any = doc || {};
+    const totalCounts = data.totalCounts || {};
+    const pageTallies = data.pageTallies || {};
+    const deviceTallies = data.deviceTallies || {};
+    const referrerTallies = data.referrerTallies || {};
+    const dailyStats = data.dailyStats || {};
+
+    const topPages = Object.entries(pageTallies)
+      .map(([path, views]) => ({ path, views: Number(views) }))
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 10);
+
+    const last30DaysTrends = Object.entries(dailyStats)
+      .map(([date, counts]: [string, any]) => ({
+        date,
+        views: counts.views || 0,
+        interactions: counts.interactions || 0,
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-30);
+
+    return {
+      totalPageViews: totalCounts.page_view || 0,
+      totalEstimatorCalculations: totalCounts.estimator_calc || 0,
+      totalBriefSubmissions: totalCounts.brief_submit || 0,
+      totalAssistantQueries: totalCounts.assistant_query || 0,
+      totalLabToolUses: totalCounts.lab_tool_used || 0,
+      totalContactSubmissions: totalCounts.contact_submit || 0,
+      topPages,
+      deviceBreakdown: {
+        mobile: deviceTallies.mobile || 0,
+        desktop: deviceTallies.desktop || 0,
+        tablet: deviceTallies.tablet || 0,
+      },
+      referrerBreakdown: {
+        direct: referrerTallies.direct || 0,
+        google: referrerTallies.google || 0,
+        social: referrerTallies.social || 0,
+        internal: referrerTallies.internal || 0,
+        other: referrerTallies.other || 0,
+      },
+      recentEvents: recent.map((d) => cleanDoc<CmsAnalyticsEvent>(d)),
+      last30DaysTrends,
+    };
   }
 }

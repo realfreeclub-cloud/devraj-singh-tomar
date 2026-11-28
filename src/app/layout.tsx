@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
 import WebMCPInitializer from "@/components/WebMCPInitializer";
 import AskDevrajWidget from "@/components/assistant/AskDevrajWidget";
+import PageViewTracker from "@/components/analytics/PageViewTracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://devrajsinghtomar.com"),
@@ -217,6 +218,9 @@ export default function RootLayout({
         <main className="w-full relative z-10 min-h-screen">
           {children}
         </main>
+
+        {/* Phase 6H: Zero-Cookie First-Party Telemetry & Analytics */}
+        <PageViewTracker />
 
         {/* Phase 6B: Zero-Token "Ask Devraj" Knowledge Retrieval Assistant */}
         <AskDevrajWidget />

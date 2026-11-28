@@ -22,7 +22,8 @@ import {
   X,
   ShieldCheck,
   Bot,
-  Calculator
+  Calculator,
+  BarChart3
 } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -72,6 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: "Ventures", href: "/admin/ventures", icon: Rocket },
     { label: "AI Assistant KB", href: "/admin/assistant", icon: Bot },
     { label: "Estimator Rules", href: "/admin/estimator", icon: Calculator },
+    { label: "Analytics & Telemetry", href: "/admin/analytics", icon: BarChart3 },
     { label: "Inquiries CRM", href: "/admin/inquiries", icon: MessageSquare },
     { label: "Now Building", href: "/admin/now-building", icon: Activity },
     { label: "Testimonials", href: "/admin/testimonials", icon: Award },

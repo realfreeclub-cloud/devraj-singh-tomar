@@ -28,6 +28,7 @@ import {
   Send,
   RotateCcw,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics/telemetry";
 
 const PLATFORM_TYPES = [
   {
@@ -207,6 +208,12 @@ export default function ProjectBriefWizard() {
         referenceId: data.referenceId,
         message: data.message,
         whatsAppUrl: data.whatsAppUrl,
+      });
+      trackEvent("brief_submit", "/start-a-project", {
+        category: projectType,
+        budget: budgetRange,
+        timeline: targetTimeline,
+        referenceId: data.referenceId,
       });
       setStep(6);
     } catch (err: any) {

@@ -16,6 +16,7 @@ import {
   HelpCircle,
   Minimize2,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics/telemetry";
 
 interface Message {
   id: string;
@@ -101,6 +102,10 @@ export default function AskDevrajWidget() {
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
+
+    trackEvent("assistant_query", typeof window !== "undefined" ? window.location.pathname : "/", {
+      query: query.slice(0, 80),
+    });
 
     try {
       const res = await fetch("/api/assistant/query", {

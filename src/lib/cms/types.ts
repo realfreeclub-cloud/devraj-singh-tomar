@@ -374,4 +374,38 @@ export interface EstimatorCalculationResult {
   };
 }
 
+// ── TELEMETRY & ANALYTICS TYPES (Phase 6H) ──
+export type AnalyticsEventType =
+  | "page_view"
+  | "estimator_calc"
+  | "brief_step"
+  | "brief_submit"
+  | "assistant_query"
+  | "lab_tool_used"
+  | "contact_submit";
+
+export interface CmsAnalyticsEvent {
+  id: string;
+  type: AnalyticsEventType;
+  path: string;
+  referrerCategory: "direct" | "google" | "social" | "internal" | "other";
+  deviceType: "mobile" | "desktop" | "tablet";
+  metadata?: Record<string, any>;
+  timestamp: string;
+}
+
+export interface CmsAnalyticsSummary {
+  totalPageViews: number;
+  totalEstimatorCalculations: number;
+  totalBriefSubmissions: number;
+  totalAssistantQueries: number;
+  totalLabToolUses: number;
+  totalContactSubmissions: number;
+  topPages: Array<{ path: string; views: number }>;
+  deviceBreakdown: { mobile: number; desktop: number; tablet: number };
+  referrerBreakdown: { direct: number; google: number; social: number; internal: number; other: number };
+  recentEvents: CmsAnalyticsEvent[];
+  last30DaysTrends: Array<{ date: string; views: number; interactions: number }>;
+}
+
 

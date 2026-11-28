@@ -20,6 +20,8 @@ import {
   CmsKnowledgeItem,
   CmsAssistantQueryLog,
   CmsEstimatorConfig,
+  CmsAnalyticsEvent,
+  CmsAnalyticsSummary,
 } from "./types";
 import { webProjects, caseStudiesData } from "@/data/projectsData";
 import { blogPosts } from "@/app/blog/data";
@@ -1144,6 +1146,115 @@ export class CmsStore {
     };
     writeJsonFile("estimator_config.json", updated);
     return updated;
+  }
+
+  // --- TELEMETRY & ANALYTICS ---
+  async recordAnalyticsEvent(event: Omit<CmsAnalyticsEvent, "id" | "timestamp">): Promise<CmsAnalyticsEvent> {
+    const newEvent: CmsAnalyticsEvent = {
+      id: `ev-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      ...event,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (isMongoConfigured()) {
+      return this.mongo.recordAnalyticsEvent(newEvent);
+    }
+
+    const summary = readJsonFile<any>("analytics_summary.json", {
+      totalCounts: {},
+      pageTallies: {},
+      deviceTallies: { desktop: 0, mobile: 0, tablet: 0 },
+      referrerTallies: { direct: 0, google: 0, social: 0, internal: 0, other: 0 },
+      dailyStats: {},
+      recentEvents: [],
+    });
+
+    summary.totalCounts = summary.totalCounts || {};
+    summary.pageTallies = summary.pageTallies || {};
+    summary.deviceTallies = summary.deviceTallies || { desktop: 0, mobile: 0, tablet: 0 };
+    summary.referrerTallies = summary.referrerTallies || { direct: 0, google: 0, social: 0, internal: 0, other: 0 };
+    summary.dailyStats = summary.dailyStats || {};
+
+    summary.totalCounts[newEvent.type] = (summary.totalCounts[newEvent.type] || 0) + 1;
+    if (newEvent.path) {
+      summary.pageTallies[newEvent.path] = (summary.pageTallies[newEvent.path] || 0) + 1;
+    }
+    summary.deviceTallies[newEvent.deviceType] = (summary.deviceTallies[newEvent.deviceType] || 0) + 1;
+    summary.referrerTallies[newEvent.referrerCategory] = (summary.referrerTallies[newEvent.referrerCategory] || 0) + 1;
+
+    const dateKey = newEvent.timestamp.split("T")[0];
+    summary.dailyStats[dateKey] = summary.dailyStats[dateKey] || { views: 0, interactions: 0 };
+    if (newEvent.type === "page_view") {
+      summary.dailyStats[dateKey].views = (summary.dailyStats[dateKey].views || 0) + 1;
+    } else {
+      summary.dailyStats[dateKey].interactions = (summary.dailyStats[dateKey].interactions || 0) + 1;
+    }
+
+    summary.recentEvents = summary.recentEvents || [];
+    summary.recentEvents.unshift(newEvent);
+    if (summary.recentEvents.length > 100) {
+      summary.recentEvents.splice(100);
+    }
+
+    writeJsonFile("analytics_summary.json", summary);
+    return newEvent;
+  }
+
+  async getAnalyticsSummary(): Promise<CmsAnalyticsSummary> {
+    if (isMongoConfigured()) return this.mongo.getAnalyticsSummary();
+
+    const summary = readJsonFile<any>("analytics_summary.json", {
+      totalCounts: {},
+      pageTallies: {},
+      deviceTallies: { desktop: 0, mobile: 0, tablet: 0 },
+      referrerTallies: { direct: 0, google: 0, social: 0, internal: 0, other: 0 },
+      dailyStats: {},
+      recentEvents: [],
+    });
+
+    const totalCounts = summary.totalCounts || {};
+    const pageTallies = summary.pageTallies || {};
+    const deviceTallies = summary.deviceTallies || {};
+    const referrerTallies = summary.referrerTallies || {};
+    const dailyStats = summary.dailyStats || {};
+
+    const topPages = Object.entries(pageTallies)
+      .map(([path, views]) => ({ path, views: Number(views) }))
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 10);
+
+    const last30DaysTrends = Object.entries(dailyStats)
+      .map(([date, counts]: [string, any]) => ({
+        date,
+        views: counts.views || 0,
+        interactions: counts.interactions || 0,
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-30);
+
+    return {
+      totalPageViews: totalCounts.page_view || 0,
+      totalEstimatorCalculations: totalCounts.estimator_calc || 0,
+      totalBriefSubmissions: totalCounts.brief_submit || 0,
+      totalAssistantQueries: totalCounts.assistant_query || 0,
+      totalLabToolUses: totalCounts.lab_tool_used || 0,
+      totalContactSubmissions: totalCounts.contact_submit || 0,
+      topPages,
+      deviceBreakdown: {
+        mobile: deviceTallies.mobile || 0,
+        desktop: deviceTallies.desktop || 0,
+        tablet: deviceTallies.tablet || 0,
+      },
+      referrerBreakdown: {
+        direct: referrerTallies.direct || 0,
+        google: referrerTallies.google || 0,
+        social: referrerTallies.social || 0,
+        internal: referrerTallies.internal || 0,
+        other: referrerTallies.other || 0,
+      },
+      recentEvents: summary.recentEvents || [],
+      last30DaysTrends,
+    };
   }
 }
 

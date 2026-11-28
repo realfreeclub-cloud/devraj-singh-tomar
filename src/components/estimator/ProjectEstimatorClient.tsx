@@ -23,6 +23,7 @@ import {
   Share2,
   Check,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics/telemetry";
 import { CmsEstimatorConfig } from "@/lib/cms/types";
 import { calculateProjectEstimate } from "@/lib/estimator/calculator";
 
@@ -84,6 +85,12 @@ Can we discuss architectural milestones and scheduling?`;
   };
 
   const handleCopyEstimate = () => {
+    trackEvent("estimator_calc", "/project-estimator", {
+      category: estimate.category.id,
+      currency,
+      min: estimate.priceRange.min,
+      max: estimate.priceRange.max,
+    });
     const summary = `Devraj Singh Tomar | Project Scope Estimate
 Category: ${estimate.category.name}
 Budget Range: ${estimate.priceRange.formattedMin} – ${estimate.priceRange.formattedMax} (${currency})

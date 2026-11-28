@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import { trackEvent } from "@/lib/analytics/telemetry";
 
 const LinkedinIcon = ({ size = 24 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
@@ -138,6 +139,10 @@ export default function ContactClient() {
         type: "success",
         referenceId: data.referenceId,
         message: data.message || "Thank you. Your message has been received.",
+      });
+      trackEvent("contact_submit", "/contact", {
+        service: serviceParam || "general",
+        referenceId: data.referenceId,
       });
       setFormData({ name: "", email: "", phone: "", organization: "", subject: "", message: "" });
     } catch (err: unknown) {
