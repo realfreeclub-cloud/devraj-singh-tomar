@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Db } from "mongodb";
 import { getDb } from "@/lib/db/mongodb";
 import {
@@ -15,6 +16,8 @@ import {
   CmsSeoSettings,
   CmsSession,
   CmsLoginAttempt,
+  CmsKnowledgeItem,
+  CmsAssistantQueryLog,
 } from "./types";
 
 let indexesInitialized = false;
@@ -68,6 +71,15 @@ export async function ensureMongoIndexes(db: Db): Promise<void> {
     // 10. Login attempts (with TTL: 24h)
     await db.collection("cms_login_attempts").createIndex({ ip: 1 }, { unique: true });
     await db.collection("cms_login_attempts").createIndex({ lastAttempt: 1 }, { expireAfterSeconds: 86400 });
+
+    // 11. Knowledge Base
+    await db.collection("cms_knowledge_base").createIndex({ id: 1 }, { unique: true });
+    await db.collection("cms_knowledge_base").createIndex({ topic: 1 });
+    await db.collection("cms_knowledge_base").createIndex({ priority: -1 });
+
+    // 12. Assistant Query Logs
+    await db.collection("cms_assistant_queries").createIndex({ id: 1 }, { unique: true });
+    await db.collection("cms_assistant_queries").createIndex({ timestamp: -1 });
 
     indexesInitialized = true;
   } catch (err) {
@@ -745,5 +757,89 @@ export class MongoCmsStore {
       unreadInquiries: inquiries.filter((i) => i.status === "New").length,
       totalInquiries: inquiries.length,
     };
+  }
+
+  // --- KNOWLEDGE BASE ---
+  async getKnowledgeBase(): Promise<CmsKnowledgeItem[]> {
+    const db = await this.getDbInstance();
+    const docs = await db
+      .collection("cms_knowledge_base")
+      .find({})
+      .sort({ priority: -1, lastUpdated: -1 })
+      .toArray();
+
+    return docs.map((doc) => cleanDoc<CmsKnowledgeItem>(doc));
+  }
+
+  async getKnowledgeItem(id: string): Promise<CmsKnowledgeItem | null> {
+    const db = await this.getDbInstance();
+    const doc = await db.collection("cms_knowledge_base").findOne({ id });
+    return doc ? cleanDoc<CmsKnowledgeItem>(doc) : null;
+  }
+
+  async saveKnowledgeItem(
+    item: Partial<CmsKnowledgeItem> & { id?: string }
+  ): Promise<CmsKnowledgeItem> {
+    const db = await this.getDbInstance();
+    const now = new Date().toISOString().split("T")[0];
+    const id = item.id || `kb-${crypto.randomUUID().slice(0, 8)}`;
+
+    const existing = await this.getKnowledgeItem(id);
+    const updated: CmsKnowledgeItem = {
+      id,
+      topic: item.topic || existing?.topic || "general",
+      title: item.title || existing?.title || "Untitled Knowledge Item",
+      aliases: item.aliases || existing?.aliases || [],
+      tags: item.tags || existing?.tags || [],
+      summary: item.summary || existing?.summary || "",
+      content: item.content || existing?.content || "",
+      sourceLink: item.sourceLink ?? existing?.sourceLink ?? "/about",
+      sourceLabel: item.sourceLabel ?? existing?.sourceLabel ?? "Learn More",
+      relatedProjectSlugs: item.relatedProjectSlugs || existing?.relatedProjectSlugs || [],
+      priority: typeof item.priority === "number" ? item.priority : existing?.priority ?? 50,
+      published: typeof item.published === "boolean" ? item.published : existing?.published ?? true,
+      lastUpdated: now,
+    };
+
+    await db.collection("cms_knowledge_base").updateOne(
+      { id },
+      { $set: updated },
+      { upsert: true }
+    );
+
+    return updated;
+  }
+
+  async deleteKnowledgeItem(id: string): Promise<boolean> {
+    const db = await this.getDbInstance();
+    const res = await db.collection("cms_knowledge_base").deleteOne({ id });
+    return res.deletedCount > 0;
+  }
+
+  // --- ASSISTANT QUERY LOGS ---
+  async logAssistantQuery(
+    log: Omit<CmsAssistantQueryLog, "id" | "timestamp">
+  ): Promise<CmsAssistantQueryLog> {
+    const db = await this.getDbInstance();
+    const entry: CmsAssistantQueryLog = {
+      id: `query-${crypto.randomUUID()}`,
+      timestamp: new Date().toISOString(),
+      ...log,
+    };
+
+    await db.collection("cms_assistant_queries").insertOne({ ...entry });
+    return entry;
+  }
+
+  async getAssistantQueryLogs(limit = 50): Promise<CmsAssistantQueryLog[]> {
+    const db = await this.getDbInstance();
+    const docs = await db
+      .collection("cms_assistant_queries")
+      .find({})
+      .sort({ timestamp: -1 })
+      .limit(limit)
+      .toArray();
+
+    return docs.map((doc) => cleanDoc<CmsAssistantQueryLog>(doc));
   }
 }

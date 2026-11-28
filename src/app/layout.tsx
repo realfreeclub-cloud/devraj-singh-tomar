@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
 import WebMCPInitializer from "@/components/WebMCPInitializer";
+import AskDevrajWidget from "@/components/assistant/AskDevrajWidget";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://devrajsinghtomar.com"),
@@ -216,6 +217,9 @@ export default function RootLayout({
         <main className="w-full relative z-10 min-h-screen">
           {children}
         </main>
+
+        {/* Phase 6B: Zero-Token "Ask Devraj" Knowledge Retrieval Assistant */}
+        <AskDevrajWidget />
 
         {/* ── Requirement 3: Hidden SEO content (sr-only) & Machine-readable contact details ── */}
         {/* Screen-reader only, not visible in UI, but crawlable by Google and AI agents */}

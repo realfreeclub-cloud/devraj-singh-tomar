@@ -20,7 +20,8 @@ import {
   ExternalLink,
   Menu,
   X,
-  ShieldCheck
+  ShieldCheck,
+  Bot
 } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -68,6 +69,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: "Projects & Cases", href: "/admin/projects", icon: FolderGit2 },
     { label: "Insights & Blog", href: "/admin/blog", icon: BookOpen },
     { label: "Ventures", href: "/admin/ventures", icon: Rocket },
+    { label: "AI Assistant KB", href: "/admin/assistant", icon: Bot },
     { label: "Inquiries CRM", href: "/admin/inquiries", icon: MessageSquare },
     { label: "Now Building", href: "/admin/now-building", icon: Activity },
     { label: "Testimonials", href: "/admin/testimonials", icon: Award },

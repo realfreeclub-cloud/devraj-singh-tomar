@@ -263,3 +263,31 @@ export interface CmsLoginAttempt {
   lastAttempt: string;
   lockedUntil?: string;
 }
+
+export interface CmsKnowledgeItem {
+  id: string;
+  topic: string;
+  title: string;
+  aliases: string[];
+  tags: string[];
+  summary: string;
+  content: string;
+  sourceLink?: string;
+  sourceLabel?: string;
+  relatedProjectSlugs?: string[];
+  priority: number;
+  published: boolean;
+  lastUpdated: string;
+}
+
+export interface CmsAssistantQueryLog {
+  id: string;
+  query: string;
+  normalizedTokens: string[];
+  matchedTopicId?: string;
+  confidenceScore: number;
+  answered: boolean;
+  timestamp: string;
+  ip?: string;
+}
+

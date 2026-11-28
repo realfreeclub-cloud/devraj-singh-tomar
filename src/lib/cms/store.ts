@@ -17,6 +17,8 @@ import {
   CmsSeoSettings,
   CmsSession,
   CmsLoginAttempt,
+  CmsKnowledgeItem,
+  CmsAssistantQueryLog,
 } from "./types";
 import { webProjects, caseStudiesData } from "@/data/projectsData";
 import { blogPosts } from "@/app/blog/data";
@@ -1017,6 +1019,97 @@ export class CmsStore {
       recentProjects: projects.slice(0, 5),
       recentArticles: articles.slice(0, 5),
     };
+  }
+
+  // --- KNOWLEDGE BASE ---
+  async getKnowledgeBase(): Promise<CmsKnowledgeItem[]> {
+    if (isMongoConfigured()) return this.mongo.getKnowledgeBase();
+    const items = readJsonFile<CmsKnowledgeItem[]>("knowledge_base.json", []);
+    return items.sort((a, b) => (b.priority ?? 50) - (a.priority ?? 50));
+  }
+
+  async getKnowledgeItem(id: string): Promise<CmsKnowledgeItem | null> {
+    if (isMongoConfigured()) return this.mongo.getKnowledgeItem(id);
+    const items = await this.getKnowledgeBase();
+    return items.find((item) => item.id === id) || null;
+  }
+
+  async saveKnowledgeItem(
+    item: Partial<CmsKnowledgeItem> & { id?: string }
+  ): Promise<CmsKnowledgeItem> {
+    if (isMongoConfigured()) return this.mongo.saveKnowledgeItem(item);
+    const items = await this.getKnowledgeBase();
+    const now = new Date().toISOString().split("T")[0];
+    const id = item.id || `kb-${crypto.randomUUID().slice(0, 8)}`;
+    const existingIndex = items.findIndex((i) => i.id === id);
+
+    let saved: CmsKnowledgeItem;
+    if (existingIndex >= 0) {
+      saved = {
+        ...items[existingIndex],
+        ...item,
+        id,
+        lastUpdated: now,
+      };
+      items[existingIndex] = saved;
+    } else {
+      saved = {
+        id,
+        topic: item.topic || "general",
+        title: item.title || "Untitled Knowledge Item",
+        aliases: item.aliases || [],
+        tags: item.tags || [],
+        summary: item.summary || "",
+        content: item.content || "",
+        sourceLink: item.sourceLink || "/about",
+        sourceLabel: item.sourceLabel || "Learn More",
+        relatedProjectSlugs: item.relatedProjectSlugs || [],
+        priority: typeof item.priority === "number" ? item.priority : 50,
+        published: typeof item.published === "boolean" ? item.published : true,
+        lastUpdated: now,
+      };
+      items.push(saved);
+    }
+
+    writeJsonFile("knowledge_base.json", items);
+    return saved;
+  }
+
+  async deleteKnowledgeItem(id: string): Promise<boolean> {
+    if (isMongoConfigured()) return this.mongo.deleteKnowledgeItem(id);
+    const items = await this.getKnowledgeBase();
+    const filtered = items.filter((i) => i.id !== id);
+    if (filtered.length !== items.length) {
+      writeJsonFile("knowledge_base.json", filtered);
+      return true;
+    }
+    return false;
+  }
+
+  // --- ASSISTANT QUERY LOGS ---
+  async logAssistantQuery(
+    log: Omit<CmsAssistantQueryLog, "id" | "timestamp">
+  ): Promise<CmsAssistantQueryLog> {
+    if (isMongoConfigured()) return this.mongo.logAssistantQuery(log);
+    const logs = readJsonFile<CmsAssistantQueryLog[]>("assistant_queries.json", []);
+    const entry: CmsAssistantQueryLog = {
+      id: `query-${crypto.randomUUID()}`,
+      timestamp: new Date().toISOString(),
+      ...log,
+    };
+    logs.unshift(entry);
+    // Keep max 200 logs locally
+    if (logs.length > 200) {
+      logs.splice(200);
+    }
+    writeJsonFile("assistant_queries.json", logs);
+    return entry;
+  }
+
+  async getAssistantQueryLogs(limit = 50): Promise<CmsAssistantQueryLog[]> {
+    if (isMongoConfigured()) return this.mongo.getAssistantQueryLogs(limit);
+    const logs = readJsonFile<CmsAssistantQueryLog[]>("assistant_queries.json", []);
+    return logs.slice(0, limit);
   }
 }
 
