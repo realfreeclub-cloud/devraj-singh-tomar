@@ -124,6 +124,19 @@ export interface CmsExpertisePillar {
   isPublished: boolean;
 }
 
+export interface CmsProjectBriefData {
+  projectType: string;
+  primaryGoals: string[];
+  requiredFeatures: string[];
+  budgetRange: string;
+  targetTimeline: string;
+  companyName?: string;
+  roleTitle?: string;
+  existingUrl?: string;
+  referenceWebsites?: string[];
+  additionalNotes?: string;
+}
+
 export interface CmsInquiry {
   id: string;
   referenceId: string;
@@ -135,6 +148,7 @@ export interface CmsInquiry {
   message: string;
   source: string;
   status: "New" | "Contacted" | "In Discussion" | "Converted" | "Closed" | "Spam";
+  brief?: CmsProjectBriefData;
   internalNotes?: string;
   createdAt: string;
   updatedAt: string;

@@ -445,6 +445,7 @@ export class MongoCmsStore {
       message: inquiry.message,
       source: inquiry.source || "website",
       status: "New",
+      brief: inquiry.brief,
       internalNotes: inquiry.internalNotes || "",
       createdAt: now,
       updatedAt: now,
